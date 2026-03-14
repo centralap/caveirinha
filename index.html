@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>CAVEIRINHA DAS OCORRÊNCIAS - Registrar</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js"></script>
+<script>
+// Cole aqui o seu firebaseConfig
+const firebaseConfig = {
+  apiKey: "SEU_API_KEY",
+  authDomain: "SEU_PROJECT_ID.firebaseapp.com",
+  projectId: "SEU_PROJECT_ID",
+  storageBucket: "SEU_PROJECT_ID.appspot.com",
+  messagingSenderId: "SEU_MESSAGING_SENDER_ID",
+  appId: "SEU_APP_ID"
+};
+
+const app = firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+function hora(){ return new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
+
+function textoAuto(){
+  const tipo = document.getElementById("tipo").value;
+  if(tipo==="VINCULAÇÃO"){
+    document.getElementById("texto").value =
+      "Que foi efetuado o procedimento de vinculação ao sistema AKILES do monitorado [NOME], nos termos do dispositivo n.º [TNZ], em cumprimento à determinação judicial constante nos autos do processo nº [PROCESSO] e alvará nº [ALVARÁ]. Ademais, todos os documentos pertinentes ao referido procedimento foram digitalizados e devidamente arquivados na pasta do monitorado, disponível no Google Drive desta CME.";
+  }
+}
+
+function registrar(){
+  const tipo = document.getElementById("tipo").value;
+  const texto = document.getElementById("texto").value;
+  if(!tipo || !texto){ alert("Preencha todos os campos"); return; }
+  db.collection("ocorrencias").add({
+    hora: hora(),
+    tipo: tipo,
+    texto: texto,
+    data: new Date()
+  }).then(()=>{
+    document.getElementById("texto").value="";
+    alert("Ocorrência registrada!");
+  });
+}
+</script>
+</head>
+<body>
+<h1>☠ Registrar Ocorrência ☠</h1>
+<div class="container">
+<label>Tipo de Ocorrência</label>
+<select id="tipo" onchange="textoAuto()">
+<option disabled selected>Selecione</option>
+<option>INSPEÇÃO DE TORNOZELEIRA</option>
+<option>TROCA DE PULSEIRA</option>
+<option>VINCULAÇÃO</option>
+<option>DESVINCULAÇÃO</option>
+<option>VINCULAÇÃO JVD</option>
+<option>SUBSTITUIÇÃO DE TORNOZELEIRA</option>
+<option>TEMPO LIMITE DE AUSÊNCIA DE GPRS</option>
+<option>JUSTIFICATIVA DE SAÍDA DE ZONA</option>
+<option>JUSTIFICATIVA ATESTADO MÉDICO</option>
+<option>PERMUTA SERVIDOR/PLANTÃO</option>
+<option>INFORMATIVO - ENTREGA DE DECLARAÇÃO</option>
+<option>INFORMATIVO ATUALIZAÇÃO CADASTRAL</option>
+<option>ALTERAÇÃO DE ENDEREÇO/ZONA</option>
+<option>VINCULAÇÃO DPP</option>
+</select>
+
+<label>Descrição da Ocorrência</label>
+<textarea id="texto"></textarea>
+
+<button onclick="registrar()">Registrar Ocorrência</button>
+</div>
+</body>
+</html>
